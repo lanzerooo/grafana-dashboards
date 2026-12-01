@@ -1,0 +1,871 @@
+{
+  "id": null,
+  "uid": "amtech-cluster-overview",
+  "title": "AMTECH · Kubernetes Cluster Overview",
+  "description": "Компактный светофор AMTECH. Зеленый OK = 100%, желтый = неполное покрытие, красный DOWN = 0%, серый NO DATA = отсутствуют данные. Ожидаемые количества отражают текущую конфигурацию кластера. Метрика up проверяет доступность сбора, а не полную работоспособность компонента. App API probes требуют отдельной настройки.",
+  "tags": [
+    "kubernetes",
+    "victoriametrics",
+    "amtech",
+    "overview"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "editable": true,
+  "graphTooltip": 0,
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "20s",
+      "30s",
+      "1m",
+      "5m"
+    ]
+  },
+  "templating": {
+    "list": []
+  },
+  "annotations": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Kubernetes API",
+      "description": "Доступность /metrics API Server: ожидаются 3 targets. Это не полноценная проверка readyz или функциональных запросов к Kubernetes API.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "(100 * sum(up{job=\"apiserver\"}) / clamp_min(count(up{job=\"apiserver\"}), 3)) or on() vector(-1)",
+          "legendFormat": "API Server",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 0,
+          "min": 0,
+          "max": 100,
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-1": {
+                  "text": "NO DATA",
+                  "color": "#757575",
+                  "index": 0
+                },
+                "0": {
+                  "text": "DOWN",
+                  "color": "#E02F44",
+                  "index": 1
+                },
+                "100": {
+                  "text": "OK",
+                  "color": "#299C46",
+                  "index": 2
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "NO DATA",
+                  "color": "#757575",
+                  "index": 3
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#757575",
+                "value": null
+              },
+              {
+                "color": "#E02F44",
+                "value": 0
+              },
+              {
+                "color": "#E0A400",
+                "value": 1e-06
+              },
+              {
+                "color": "#299C46",
+                "value": 100
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "transparent": false
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Nodes Ready",
+      "description": "Доля Ready-нод. Ожидается минимум 18 нод; при изменении размера кластера обновите ожидаемое количество.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "(100 * sum(kube_node_status_condition{condition=\"Ready\",status=\"true\"}) / clamp_min(count(kube_node_status_condition{condition=\"Ready\",status=\"true\"}), 18)) or on() vector(-1)",
+          "legendFormat": "Nodes",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 0,
+          "min": 0,
+          "max": 100,
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-1": {
+                  "text": "NO DATA",
+                  "color": "#757575",
+                  "index": 0
+                },
+                "0": {
+                  "text": "DOWN",
+                  "color": "#E02F44",
+                  "index": 1
+                },
+                "100": {
+                  "text": "OK",
+                  "color": "#299C46",
+                  "index": 2
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "NO DATA",
+                  "color": "#757575",
+                  "index": 3
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#757575",
+                "value": null
+              },
+              {
+                "color": "#E02F44",
+                "value": 0
+              },
+              {
+                "color": "#E0A400",
+                "value": 1e-06
+              },
+              {
+                "color": "#299C46",
+                "value": 100
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "transparent": false
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Application APIs",
+      "description": "Результаты активных HTTP-проверок API из job app-api-probe. Пока probes не настроены, отображается NO DATA. Учитываются только обнаруженные probes; исчезновение отдельного target требует отдельного контроля inventory.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "(100 * avg(probe_success{job=\"app-api-probe\"})) or on() vector(-1)",
+          "legendFormat": "HTTP probes",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 0,
+          "min": 0,
+          "max": 100,
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-1": {
+                  "text": "NO DATA",
+                  "color": "#757575",
+                  "index": 0
+                },
+                "0": {
+                  "text": "DOWN",
+                  "color": "#E02F44",
+                  "index": 1
+                },
+                "100": {
+                  "text": "OK",
+                  "color": "#299C46",
+                  "index": 2
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "NO DATA",
+                  "color": "#757575",
+                  "index": 3
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#757575",
+                "value": null
+              },
+              {
+                "color": "#E02F44",
+                "value": 0
+              },
+              {
+                "color": "#E0A400",
+                "value": 1e-06
+              },
+              {
+                "color": "#299C46",
+                "value": 100
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "transparent": false
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Control Plane",
+      "description": "Состояние сбора метрик, а не лидерства или quorum. Ожидаются 3 targets на компонент. После перехода на локальный VMAgent сохраните эти job labels и отключите старые scrapers.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 6
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "(100 * sum(up{job=\"kube-etcd\"}) / clamp_min(count(up{job=\"kube-etcd\"}), 3)) or on() vector(-1)",
+          "legendFormat": "etcd",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "(100 * sum(up{job=\"kube-controller-manager\"}) / clamp_min(count(up{job=\"kube-controller-manager\"}), 3)) or on() vector(-1)",
+          "legendFormat": "Controller",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "(100 * sum(up{job=\"kube-scheduler\"}) / clamp_min(count(up{job=\"kube-scheduler\"}), 3)) or on() vector(-1)",
+          "legendFormat": "Scheduler",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 0,
+          "min": 0,
+          "max": 100,
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-1": {
+                  "text": "NO DATA",
+                  "color": "#757575",
+                  "index": 0
+                },
+                "0": {
+                  "text": "DOWN",
+                  "color": "#E02F44",
+                  "index": 1
+                },
+                "100": {
+                  "text": "OK",
+                  "color": "#299C46",
+                  "index": 2
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "NO DATA",
+                  "color": "#757575",
+                  "index": 3
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#757575",
+                "value": null
+              },
+              {
+                "color": "#E02F44",
+                "value": 0
+              },
+              {
+                "color": "#E0A400",
+                "value": 1e-06
+              },
+              {
+                "color": "#299C46",
+                "value": 100
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "transparent": false
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Kubernetes infrastructure",
+      "description": "Ожидаются 2 CoreDNS, 72 kubelet targets (4 endpoint на 18 нодах), 1 kube-state-metrics и 18 node-exporter. Процент учитывает недоступные и отсутствующие targets.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 6
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "(100 * sum(up{job=\"core-dns\"}) / clamp_min(count(up{job=\"core-dns\"}), 2)) or on() vector(-1)",
+          "legendFormat": "CoreDNS",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "(100 * sum(up{job=\"kubelet\"}) / clamp_min(count(up{job=\"kubelet\"}), 72)) or on() vector(-1)",
+          "legendFormat": "Kubelet",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "(100 * sum(up{job=\"kube-state-metrics\"}) / clamp_min(count(up{job=\"kube-state-metrics\"}), 1)) or on() vector(-1)",
+          "legendFormat": "KSM",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "(100 * sum(up{job=\"node-exporter\"}) / clamp_min(count(up{job=\"node-exporter\"}), 18)) or on() vector(-1)",
+          "legendFormat": "Node Exporter",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 0,
+          "min": 0,
+          "max": 100,
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-1": {
+                  "text": "NO DATA",
+                  "color": "#757575",
+                  "index": 0
+                },
+                "0": {
+                  "text": "DOWN",
+                  "color": "#E02F44",
+                  "index": 1
+                },
+                "100": {
+                  "text": "OK",
+                  "color": "#299C46",
+                  "index": 2
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "NO DATA",
+                  "color": "#757575",
+                  "index": 3
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#757575",
+                "value": null
+              },
+              {
+                "color": "#E02F44",
+                "value": 0
+              },
+              {
+                "color": "#E0A400",
+                "value": 1e-06
+              },
+              {
+                "color": "#299C46",
+                "value": 100
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "transparent": false
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "VictoriaMetrics",
+      "description": "Показывает доступность metrics endpoints компонентов, но не гарантирует доставку метрик, выполнение правил VMAlert или доставку уведомлений Alertmanager.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 10,
+        "w": 24,
+        "h": 5
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "(100 * sum(up{job=\"victoria-metrics-k8s-stack-victoria-metrics-operator\"}) / clamp_min(count(up{job=\"victoria-metrics-k8s-stack-victoria-metrics-operator\"}), 1)) or on() vector(-1)",
+          "legendFormat": "Operator",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "(100 * sum(up{job=\"vmagent-vm-stack\"}) / clamp_min(count(up{job=\"vmagent-vm-stack\"}), 1)) or on() vector(-1)",
+          "legendFormat": "VMAgent",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "(100 * sum(up{job=\"vminsert-vm-stack\"}) / clamp_min(count(up{job=\"vminsert-vm-stack\"}), 2)) or on() vector(-1)",
+          "legendFormat": "VMInsert",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "(100 * sum(up{job=\"vmstorage-vm-stack\"}) / clamp_min(count(up{job=\"vmstorage-vm-stack\"}), 2)) or on() vector(-1)",
+          "legendFormat": "VMStorage",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        },
+        {
+          "refId": "E",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "(100 * sum(up{job=\"vmselect-vm-stack\"}) / clamp_min(count(up{job=\"vmselect-vm-stack\"}), 2)) or on() vector(-1)",
+          "legendFormat": "VMSelect",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        },
+        {
+          "refId": "F",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "(100 * sum(up{job=\"vmalert-vm-stack\"}) / clamp_min(count(up{job=\"vmalert-vm-stack\"}), 1)) or on() vector(-1)",
+          "legendFormat": "VMAlert",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        },
+        {
+          "refId": "G",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "(100 * sum(up{job=\"vmalertmanager-vm-stack\"}) / clamp_min(count(up{job=\"vmalertmanager-vm-stack\"}), 1)) or on() vector(-1)",
+          "legendFormat": "Alertmanager",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 0,
+          "min": 0,
+          "max": 100,
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-1": {
+                  "text": "NO DATA",
+                  "color": "#757575",
+                  "index": 0
+                },
+                "0": {
+                  "text": "DOWN",
+                  "color": "#E02F44",
+                  "index": 1
+                },
+                "100": {
+                  "text": "OK",
+                  "color": "#299C46",
+                  "index": 2
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "NO DATA",
+                  "color": "#757575",
+                  "index": 3
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#757575",
+                "value": null
+              },
+              {
+                "color": "#E02F44",
+                "value": 0
+              },
+              {
+                "color": "#E0A400",
+                "value": 1e-06
+              },
+              {
+                "color": "#299C46",
+                "value": 100
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "transparent": false
+    }
+  ]
+}
