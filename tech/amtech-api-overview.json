@@ -1,0 +1,1192 @@
+{
+  "schemaVersion": 39,
+  "editable": true,
+  "timezone": "browser",
+  "graphTooltip": 1,
+  "id": null,
+  "uid": "amtech-api-overview",
+  "title": "AMTECH · API / Blackbox",
+  "version": 0,
+  "tags": [
+    "AMTECH",
+    "monitoring"
+  ],
+  "refresh": "30s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "description": "20 внутренних healthcheck из VMProbe app-api-probe. HTTP failure ≠ ошибка сбора. Источник проверки — Blackbox внутри Kubernetes. Нет внешних проб. Список в панели статусов соответствует текущим 20 targets и обновляется при изменении inventory.",
+  "annotations": {
+    "list": []
+  },
+  "links": [
+    {
+      "type": "link",
+      "title": "Светофор",
+      "url": "/grafana/d/amtech-cluster-traffic-light",
+      "targetBlank": false,
+      "includeVars": false,
+      "keepTime": true,
+      "icon": "dashboard",
+      "asDropdown": false,
+      "tags": []
+    },
+    {
+      "type": "link",
+      "title": "Kubernetes",
+      "url": "/grafana/d/amtech-cluster-overview",
+      "targetBlank": false,
+      "includeVars": false,
+      "keepTime": true,
+      "icon": "dashboard",
+      "asDropdown": false,
+      "tags": []
+    },
+    {
+      "type": "link",
+      "title": "Istio",
+      "url": "/grafana/d/amtech-istio-overview",
+      "targetBlank": false,
+      "includeVars": false,
+      "keepTime": true,
+      "icon": "dashboard",
+      "asDropdown": false,
+      "tags": []
+    }
+  ],
+  "templating": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "HTTP UP",
+      "description": "Состояние на конец выбранного периода; ожидается 20 targets.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "sum(((probe_success{job=\"app-api-probe\"} and (time() - timestamp(probe_success{job=\"app-api-probe\"}) < 180)) and on(job,instance) ((up{job=\"app-api-probe\"} and (time() - timestamp(up{job=\"app-api-probe\"}) < 180)) == 1)))",
+          "legendFormat": "HTTP UP",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "НЕТ ДАННЫХ",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "#218247"
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "HTTP DOWN",
+      "description": "Состояние на конец выбранного периода; ожидается 20 targets.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "sum(1 - ((probe_success{job=\"app-api-probe\"} and (time() - timestamp(probe_success{job=\"app-api-probe\"}) < 180)) and on(job,instance) ((up{job=\"app-api-probe\"} and (time() - timestamp(up{job=\"app-api-probe\"}) < 180)) == 1)))",
+          "legendFormat": "HTTP DOWN",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "НЕТ ДАННЫХ",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "#218247"
+              },
+              {
+                "value": 1,
+                "color": "#BB343D"
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Нет актуальной пробы",
+      "description": "Состояние на конец выбранного периода; ожидается 20 targets.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "clamp_min(20 - (count(((probe_success{job=\"app-api-probe\"} and (time() - timestamp(probe_success{job=\"app-api-probe\"}) < 180)) and on(job,instance) ((up{job=\"app-api-probe\"} and (time() - timestamp(up{job=\"app-api-probe\"}) < 180)) == 1))) or on() vector(0)), 0)",
+          "legendFormat": "Нет актуальной пробы",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "НЕТ ДАННЫХ",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "#218247"
+              },
+              {
+                "value": 1,
+                "color": "#B78112"
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Scrape UP",
+      "description": "Состояние на конец выбранного периода; ожидается 20 targets.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "sum((up{job=\"app-api-probe\"} and (time() - timestamp(up{job=\"app-api-probe\"}) < 180))) or on() vector(0)",
+          "legendFormat": "Scrape UP",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "НЕТ ДАННЫХ",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "#BB343D"
+              },
+              {
+                "value": 1,
+                "color": "#B78112"
+              },
+              {
+                "value": 20,
+                "color": "#218247"
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 5,
+      "title": "HTTP · A–P",
+      "description": "UP/DOWN по актуальной пробе. Серый: серия отсутствует либо её scrape неуспешен. Статический список 20 URL из текущего values.yaml.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 10
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "max((probe_success{job=\"app-api-probe\",instance=\"http://alfa-perf-review-api.tech-apps.svc.cluster.local/actuator/health\"} and (time() - timestamp(probe_success{job=\"app-api-probe\",instance=\"http://alfa-perf-review-api.tech-apps.svc.cluster.local/actuator/health\"}) < 180)) and on(job,instance) ((up{job=\"app-api-probe\",instance=\"http://alfa-perf-review-api.tech-apps.svc.cluster.local/actuator/health\"} and (time() - timestamp(up{job=\"app-api-probe\",instance=\"http://alfa-perf-review-api.tech-apps.svc.cluster.local/actuator/health\"}) < 180)) == 1)) or on() vector(-1)",
+          "legendFormat": "alfa-perf-review-api",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "max((probe_success{job=\"app-api-probe\",instance=\"http://api-gateway-outbound.tech-apps.svc.cluster.local/actuator/health\"} and (time() - timestamp(probe_success{job=\"app-api-probe\",instance=\"http://api-gateway-outbound.tech-apps.svc.cluster.local/actuator/health\"}) < 180)) and on(job,instance) ((up{job=\"app-api-probe\",instance=\"http://api-gateway-outbound.tech-apps.svc.cluster.local/actuator/health\"} and (time() - timestamp(up{job=\"app-api-probe\",instance=\"http://api-gateway-outbound.tech-apps.svc.cluster.local/actuator/health\"}) < 180)) == 1)) or on() vector(-1)",
+          "legendFormat": "api-gateway-outbound",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "max((probe_success{job=\"app-api-probe\",instance=\"http://bitbucket-api.tech-apps.svc.cluster.local/actuator/health\"} and (time() - timestamp(probe_success{job=\"app-api-probe\",instance=\"http://bitbucket-api.tech-apps.svc.cluster.local/actuator/health\"}) < 180)) and on(job,instance) ((up{job=\"app-api-probe\",instance=\"http://bitbucket-api.tech-apps.svc.cluster.local/actuator/health\"} and (time() - timestamp(up{job=\"app-api-probe\",instance=\"http://bitbucket-api.tech-apps.svc.cluster.local/actuator/health\"}) < 180)) == 1)) or on() vector(-1)",
+          "legendFormat": "bitbucket-api",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "max((probe_success{job=\"app-api-probe\",instance=\"http://config-server.tech-apps.svc.cluster.local/actuator/health\"} and (time() - timestamp(probe_success{job=\"app-api-probe\",instance=\"http://config-server.tech-apps.svc.cluster.local/actuator/health\"}) < 180)) and on(job,instance) ((up{job=\"app-api-probe\",instance=\"http://config-server.tech-apps.svc.cluster.local/actuator/health\"} and (time() - timestamp(up{job=\"app-api-probe\",instance=\"http://config-server.tech-apps.svc.cluster.local/actuator/health\"}) < 180)) == 1)) or on() vector(-1)",
+          "legendFormat": "config-server",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "E",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "max((probe_success{job=\"app-api-probe\",instance=\"http://gateway-outbound-api.tech-apps.svc.cluster.local/actuator/health\"} and (time() - timestamp(probe_success{job=\"app-api-probe\",instance=\"http://gateway-outbound-api.tech-apps.svc.cluster.local/actuator/health\"}) < 180)) and on(job,instance) ((up{job=\"app-api-probe\",instance=\"http://gateway-outbound-api.tech-apps.svc.cluster.local/actuator/health\"} and (time() - timestamp(up{job=\"app-api-probe\",instance=\"http://gateway-outbound-api.tech-apps.svc.cluster.local/actuator/health\"}) < 180)) == 1)) or on() vector(-1)",
+          "legendFormat": "gateway-outbound-api",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "F",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "max((probe_success{job=\"app-api-probe\",instance=\"http://openapi-analyzer-oasdiff-rest-api.tech-apps.svc.cluster.local/actuator/health\"} and (time() - timestamp(probe_success{job=\"app-api-probe\",instance=\"http://openapi-analyzer-oasdiff-rest-api.tech-apps.svc.cluster.local/actuator/health\"}) < 180)) and on(job,instance) ((up{job=\"app-api-probe\",instance=\"http://openapi-analyzer-oasdiff-rest-api.tech-apps.svc.cluster.local/actuator/health\"} and (time() - timestamp(up{job=\"app-api-probe\",instance=\"http://openapi-analyzer-oasdiff-rest-api.tech-apps.svc.cluster.local/actuator/health\"}) < 180)) == 1)) or on() vector(-1)",
+          "legendFormat": "openapi-analyzer-oasdiff-rest-api",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "G",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "max((probe_success{job=\"app-api-probe\",instance=\"http://pr-openspecs-analyzer-tech-api.tech-apps.svc.cluster.local/actuator/health\"} and (time() - timestamp(probe_success{job=\"app-api-probe\",instance=\"http://pr-openspecs-analyzer-tech-api.tech-apps.svc.cluster.local/actuator/health\"}) < 180)) and on(job,instance) ((up{job=\"app-api-probe\",instance=\"http://pr-openspecs-analyzer-tech-api.tech-apps.svc.cluster.local/actuator/health\"} and (time() - timestamp(up{job=\"app-api-probe\",instance=\"http://pr-openspecs-analyzer-tech-api.tech-apps.svc.cluster.local/actuator/health\"}) < 180)) == 1)) or on() vector(-1)",
+          "legendFormat": "pr-openspecs-analyzer-tech-api",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "H",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "max((probe_success{job=\"app-api-probe\",instance=\"http://pr-referee-api.tech-apps.svc.cluster.local/actuator/health\"} and (time() - timestamp(probe_success{job=\"app-api-probe\",instance=\"http://pr-referee-api.tech-apps.svc.cluster.local/actuator/health\"}) < 180)) and on(job,instance) ((up{job=\"app-api-probe\",instance=\"http://pr-referee-api.tech-apps.svc.cluster.local/actuator/health\"} and (time() - timestamp(up{job=\"app-api-probe\",instance=\"http://pr-referee-api.tech-apps.svc.cluster.local/actuator/health\"}) < 180)) == 1)) or on() vector(-1)",
+          "legendFormat": "pr-referee-api",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "I",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "max((probe_success{job=\"app-api-probe\",instance=\"http://tech-achat-gateway-api.tech-apps.svc.cluster.local/actuator/health\"} and (time() - timestamp(probe_success{job=\"app-api-probe\",instance=\"http://tech-achat-gateway-api.tech-apps.svc.cluster.local/actuator/health\"}) < 180)) and on(job,instance) ((up{job=\"app-api-probe\",instance=\"http://tech-achat-gateway-api.tech-apps.svc.cluster.local/actuator/health\"} and (time() - timestamp(up{job=\"app-api-probe\",instance=\"http://tech-achat-gateway-api.tech-apps.svc.cluster.local/actuator/health\"}) < 180)) == 1)) or on() vector(-1)",
+          "legendFormat": "tech-achat-gateway-api",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "J",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "max((probe_success{job=\"app-api-probe\",instance=\"http://tech-api-product-studio.tech-apps.svc.cluster.local/actuator/health\"} and (time() - timestamp(probe_success{job=\"app-api-probe\",instance=\"http://tech-api-product-studio.tech-apps.svc.cluster.local/actuator/health\"}) < 180)) and on(job,instance) ((up{job=\"app-api-probe\",instance=\"http://tech-api-product-studio.tech-apps.svc.cluster.local/actuator/health\"} and (time() - timestamp(up{job=\"app-api-probe\",instance=\"http://tech-api-product-studio.tech-apps.svc.cluster.local/actuator/health\"}) < 180)) == 1)) or on() vector(-1)",
+          "legendFormat": "tech-api-product-studio",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "НЕТ ДАННЫХ",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "#687385"
+              },
+              {
+                "value": 0,
+                "color": "#BB343D"
+              },
+              {
+                "value": 1,
+                "color": "#218247"
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-1": {
+                  "text": "НЕТ ДАННЫХ",
+                  "color": "#687385",
+                  "index": 0
+                },
+                "0": {
+                  "text": "DOWN",
+                  "color": "#BB343D",
+                  "index": 1
+                },
+                "1": {
+                  "text": "UP",
+                  "color": "#218247",
+                  "index": 2
+                }
+              }
+            }
+          ],
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 6,
+      "title": "HTTP · T",
+      "description": "UP/DOWN по актуальной пробе. Серый: серия отсутствует либо её scrape неуспешен. Статический список 20 URL из текущего values.yaml.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 10
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "max((probe_success{job=\"app-api-probe\",instance=\"http://tech-function-registry-api.tech-apps.svc.cluster.local/actuator/health\"} and (time() - timestamp(probe_success{job=\"app-api-probe\",instance=\"http://tech-function-registry-api.tech-apps.svc.cluster.local/actuator/health\"}) < 180)) and on(job,instance) ((up{job=\"app-api-probe\",instance=\"http://tech-function-registry-api.tech-apps.svc.cluster.local/actuator/health\"} and (time() - timestamp(up{job=\"app-api-probe\",instance=\"http://tech-function-registry-api.tech-apps.svc.cluster.local/actuator/health\"}) < 180)) == 1)) or on() vector(-1)",
+          "legendFormat": "tech-function-registry-api",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "max((probe_success{job=\"app-api-probe\",instance=\"http://tech-java-feedback-bot-api.tech-apps.svc.cluster.local/actuator/health\"} and (time() - timestamp(probe_success{job=\"app-api-probe\",instance=\"http://tech-java-feedback-bot-api.tech-apps.svc.cluster.local/actuator/health\"}) < 180)) and on(job,instance) ((up{job=\"app-api-probe\",instance=\"http://tech-java-feedback-bot-api.tech-apps.svc.cluster.local/actuator/health\"} and (time() - timestamp(up{job=\"app-api-probe\",instance=\"http://tech-java-feedback-bot-api.tech-apps.svc.cluster.local/actuator/health\"}) < 180)) == 1)) or on() vector(-1)",
+          "legendFormat": "tech-java-feedback-bot-api",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "max((probe_success{job=\"app-api-probe\",instance=\"http://tech-jira-api.tech-apps.svc.cluster.local/actuator/health\"} and (time() - timestamp(probe_success{job=\"app-api-probe\",instance=\"http://tech-jira-api.tech-apps.svc.cluster.local/actuator/health\"}) < 180)) and on(job,instance) ((up{job=\"app-api-probe\",instance=\"http://tech-jira-api.tech-apps.svc.cluster.local/actuator/health\"} and (time() - timestamp(up{job=\"app-api-probe\",instance=\"http://tech-jira-api.tech-apps.svc.cluster.local/actuator/health\"}) < 180)) == 1)) or on() vector(-1)",
+          "legendFormat": "tech-jira-api",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "max((probe_success{job=\"app-api-probe\",instance=\"http://tech-maintainer-resolver-api.tech-apps.svc.cluster.local/actuator/health\"} and (time() - timestamp(probe_success{job=\"app-api-probe\",instance=\"http://tech-maintainer-resolver-api.tech-apps.svc.cluster.local/actuator/health\"}) < 180)) and on(job,instance) ((up{job=\"app-api-probe\",instance=\"http://tech-maintainer-resolver-api.tech-apps.svc.cluster.local/actuator/health\"} and (time() - timestamp(up{job=\"app-api-probe\",instance=\"http://tech-maintainer-resolver-api.tech-apps.svc.cluster.local/actuator/health\"}) < 180)) == 1)) or on() vector(-1)",
+          "legendFormat": "tech-maintainer-resolver-api",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "E",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "max((probe_success{job=\"app-api-probe\",instance=\"http://tech-meeting-host-bot-api.tech-apps.svc.cluster.local/actuator/health\"} and (time() - timestamp(probe_success{job=\"app-api-probe\",instance=\"http://tech-meeting-host-bot-api.tech-apps.svc.cluster.local/actuator/health\"}) < 180)) and on(job,instance) ((up{job=\"app-api-probe\",instance=\"http://tech-meeting-host-bot-api.tech-apps.svc.cluster.local/actuator/health\"} and (time() - timestamp(up{job=\"app-api-probe\",instance=\"http://tech-meeting-host-bot-api.tech-apps.svc.cluster.local/actuator/health\"}) < 180)) == 1)) or on() vector(-1)",
+          "legendFormat": "tech-meeting-host-bot-api",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "F",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "max((probe_success{job=\"app-api-probe\",instance=\"http://tech-pr-update-approvers-api.tech-apps.svc.cluster.local/actuator/health\"} and (time() - timestamp(probe_success{job=\"app-api-probe\",instance=\"http://tech-pr-update-approvers-api.tech-apps.svc.cluster.local/actuator/health\"}) < 180)) and on(job,instance) ((up{job=\"app-api-probe\",instance=\"http://tech-pr-update-approvers-api.tech-apps.svc.cluster.local/actuator/health\"} and (time() - timestamp(up{job=\"app-api-probe\",instance=\"http://tech-pr-update-approvers-api.tech-apps.svc.cluster.local/actuator/health\"}) < 180)) == 1)) or on() vector(-1)",
+          "legendFormat": "tech-pr-update-approvers-api",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "G",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "max((probe_success{job=\"app-api-probe\",instance=\"http://tech-rag-manager-api.tech-apps.svc.cluster.local/actuator/health\"} and (time() - timestamp(probe_success{job=\"app-api-probe\",instance=\"http://tech-rag-manager-api.tech-apps.svc.cluster.local/actuator/health\"}) < 180)) and on(job,instance) ((up{job=\"app-api-probe\",instance=\"http://tech-rag-manager-api.tech-apps.svc.cluster.local/actuator/health\"} and (time() - timestamp(up{job=\"app-api-probe\",instance=\"http://tech-rag-manager-api.tech-apps.svc.cluster.local/actuator/health\"}) < 180)) == 1)) or on() vector(-1)",
+          "legendFormat": "tech-rag-manager-api",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "H",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "max((probe_success{job=\"app-api-probe\",instance=\"http://tech-service-mesh-api.tech-apps.svc.cluster.local/actuator/health\"} and (time() - timestamp(probe_success{job=\"app-api-probe\",instance=\"http://tech-service-mesh-api.tech-apps.svc.cluster.local/actuator/health\"}) < 180)) and on(job,instance) ((up{job=\"app-api-probe\",instance=\"http://tech-service-mesh-api.tech-apps.svc.cluster.local/actuator/health\"} and (time() - timestamp(up{job=\"app-api-probe\",instance=\"http://tech-service-mesh-api.tech-apps.svc.cluster.local/actuator/health\"}) < 180)) == 1)) or on() vector(-1)",
+          "legendFormat": "tech-service-mesh-api",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "I",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "max((probe_success{job=\"app-api-probe\",instance=\"http://tech-ticket-hound-bot-api.tech-apps.svc.cluster.local/actuator/health\"} and (time() - timestamp(probe_success{job=\"app-api-probe\",instance=\"http://tech-ticket-hound-bot-api.tech-apps.svc.cluster.local/actuator/health\"}) < 180)) and on(job,instance) ((up{job=\"app-api-probe\",instance=\"http://tech-ticket-hound-bot-api.tech-apps.svc.cluster.local/actuator/health\"} and (time() - timestamp(up{job=\"app-api-probe\",instance=\"http://tech-ticket-hound-bot-api.tech-apps.svc.cluster.local/actuator/health\"}) < 180)) == 1)) or on() vector(-1)",
+          "legendFormat": "tech-ticket-hound-bot-api",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "J",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "max((probe_success{job=\"app-api-probe\",instance=\"http://tech-ui-product-studio.tech-apps.svc.cluster.local/health\"} and (time() - timestamp(probe_success{job=\"app-api-probe\",instance=\"http://tech-ui-product-studio.tech-apps.svc.cluster.local/health\"}) < 180)) and on(job,instance) ((up{job=\"app-api-probe\",instance=\"http://tech-ui-product-studio.tech-apps.svc.cluster.local/health\"} and (time() - timestamp(up{job=\"app-api-probe\",instance=\"http://tech-ui-product-studio.tech-apps.svc.cluster.local/health\"}) < 180)) == 1)) or on() vector(-1)",
+          "legendFormat": "tech-ui-product-studio",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "НЕТ ДАННЫХ",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "#687385"
+              },
+              {
+                "value": 0,
+                "color": "#BB343D"
+              },
+              {
+                "value": 1,
+                "color": "#218247"
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-1": {
+                  "text": "НЕТ ДАННЫХ",
+                  "color": "#687385",
+                  "index": 0
+                },
+                "0": {
+                  "text": "DOWN",
+                  "color": "#BB343D",
+                  "index": 1
+                },
+                "1": {
+                  "text": "UP",
+                  "color": "#218247",
+                  "index": 2
+                }
+              }
+            }
+          ],
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 7,
+      "title": "HTTP-код",
+      "description": "0 HTTP code означает отсутствие полученного HTTP-ответа; 503 означает ответ с ошибкой. Время проверки включает DNS, соединение и HTTP.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 12,
+        "h": 8
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "label_replace((((probe_http_status_code{job=\"app-api-probe\"} and (time() - timestamp(probe_http_status_code{job=\"app-api-probe\"}) < 180)) and on(job,instance) ((up{job=\"app-api-probe\"} and (time() - timestamp(up{job=\"app-api-probe\"}) < 180)) == 1))), \"service\", \"$1\", \"instance\", \"https?://([^./:]+).*\" )",
+          "legendFormat": "{{service}}",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "НЕТ ДАННЫХ",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "#687385"
+              },
+              {
+                "value": 200,
+                "color": "#218247"
+              },
+              {
+                "value": 300,
+                "color": "#B78112"
+              },
+              {
+                "value": 400,
+                "color": "#BB343D"
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 8,
+      "title": "Время проверки · top 10",
+      "description": "0 HTTP code означает отсутствие полученного HTTP-ответа; 503 означает ответ с ошибкой. Время проверки включает DNS, соединение и HTTP.",
+      "type": "bargauge",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 14,
+        "w": 12,
+        "h": 8
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "topk(10,label_replace((((probe_duration_seconds{job=\"app-api-probe\"} and (time() - timestamp(probe_duration_seconds{job=\"app-api-probe\"}) < 180)) and on(job,instance) ((up{job=\"app-api-probe\"} and (time() - timestamp(up{job=\"app-api-probe\"}) < 180)) == 1))), \"service\", \"$1\", \"instance\", \"https?://([^./:]+).*\" ))",
+          "legendFormat": "{{service}}",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "НЕТ ДАННЫХ",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 3
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true,
+        "minVizHeight": 12,
+        "minVizWidth": 0,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "namePlacement": "left",
+        "valueMode": "color"
+      }
+    },
+    {
+      "id": 9,
+      "title": "История healthcheck",
+      "description": "UP/DOWN. Разрывы = отсутствующие или неуспешно собранные probe_success; не соединяются.",
+      "type": "state-timeline",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 22,
+        "w": 24,
+        "h": 12
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "label_replace((((probe_success{job=\"app-api-probe\"} and (time() - timestamp(probe_success{job=\"app-api-probe\"}) < 180)) and on(job,instance) ((up{job=\"app-api-probe\"} and (time() - timestamp(up{job=\"app-api-probe\"}) < 180)) == 1))), \"service\", \"$1\", \"instance\", \"https?://([^./:]+).*\" )",
+          "legendFormat": "{{service}}",
+          "format": "time_series",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "НЕТ ДАННЫХ",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "#687385"
+              },
+              {
+                "value": 0,
+                "color": "#BB343D"
+              },
+              {
+                "value": 1,
+                "color": "#218247"
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-1": {
+                  "text": "НЕТ ДАННЫХ",
+                  "color": "#687385",
+                  "index": 0
+                },
+                "0": {
+                  "text": "DOWN",
+                  "color": "#BB343D",
+                  "index": 1
+                },
+                "1": {
+                  "text": "UP",
+                  "color": "#218247",
+                  "index": 2
+                }
+              }
+            }
+          ],
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "mergeValues": true,
+        "showValue": "never",
+        "alignValue": "center",
+        "rowHeight": 0.8,
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "title": "HTTP probe duration",
+      "description": "Длительность проверки успешных и неуспешных HTTP-запросов. Не является latency бизнес-операций.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 34,
+        "w": 12,
+        "h": 8
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "label_replace((probe_duration_seconds{job=\"app-api-probe\"} and on(job,instance) (up{job=\"app-api-probe\"} == 1)), \"service\", \"$1\", \"instance\", \"https?://([^./:]+).*\" )",
+          "legendFormat": "{{service}}",
+          "format": "time_series",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "НЕТ ДАННЫХ",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              }
+            ]
+          },
+          "mappings": [],
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisPlacement": "auto",
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "hideFrom": {
+              "tooltip": false,
+              "viz": false,
+              "legend": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 11,
+      "title": "Доступность HTTP за выбранный период",
+      "description": "Среднее probe_success по фактически собранным пробам; пропуски не входят в знаменатель. Это не SLO с учётом пропущенных проверок.",
+      "type": "bargauge",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 34,
+        "w": 12,
+        "h": 8
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "label_replace((100 * avg_over_time(probe_success{job=\"app-api-probe\"}[$__range])), \"service\", \"$1\", \"instance\", \"https?://([^./:]+).*\" )",
+          "legendFormat": "{{service}}",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "НЕТ ДАННЫХ",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "#BB343D"
+              },
+              {
+                "value": 95,
+                "color": "#B78112"
+              },
+              {
+                "value": 99,
+                "color": "#218247"
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true,
+        "minVizHeight": 12,
+        "minVizWidth": 0,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "namePlacement": "left",
+        "valueMode": "color"
+      }
+    }
+  ]
+}

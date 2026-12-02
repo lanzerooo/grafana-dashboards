@@ -1,0 +1,1369 @@
+{
+  "schemaVersion": 39,
+  "editable": true,
+  "timezone": "browser",
+  "graphTooltip": 1,
+  "id": null,
+  "uid": "amtech-istio-overview",
+  "title": "AMTECH · Istio / Service Mesh",
+  "version": 0,
+  "tags": [
+    "AMTECH",
+    "monitoring"
+  ],
+  "refresh": "30s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "description": "Gateway и Sidecar: scrape доступность отдельно от HTTP-трафика. Трафик sidecars только reporter=destination; не складывается с gateway, чтобы не удваивать запросы. Отсутствие трафика/series не означает отсутствие ошибок.",
+  "annotations": {
+    "list": []
+  },
+  "links": [
+    {
+      "type": "link",
+      "title": "Светофор",
+      "url": "/grafana/d/amtech-cluster-traffic-light",
+      "targetBlank": false,
+      "includeVars": false,
+      "keepTime": true,
+      "icon": "dashboard",
+      "asDropdown": false,
+      "tags": []
+    },
+    {
+      "type": "link",
+      "title": "Kubernetes",
+      "url": "/grafana/d/amtech-cluster-overview",
+      "targetBlank": false,
+      "includeVars": false,
+      "keepTime": true,
+      "icon": "dashboard",
+      "asDropdown": false,
+      "tags": []
+    },
+    {
+      "type": "link",
+      "title": "API",
+      "url": "/grafana/d/amtech-api-overview",
+      "targetBlank": false,
+      "includeVars": false,
+      "keepTime": true,
+      "icon": "dashboard",
+      "asDropdown": false,
+      "tags": []
+    }
+  ],
+  "templating": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Istiod и Gateway · scrape",
+      "description": "Ожидается Istiod 1; ingress 3+3; egress 2+2.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 5
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "(2 * (sum((up{job=\"istiod\"} and (time() - timestamp(up{job=\"istiod\"}) < 180))) == bool 0) + (sum((up{job=\"istiod\"} and (time() - timestamp(up{job=\"istiod\"}) < 180))) > bool 0) * clamp_max((sum((up{job=\"istiod\"} and (time() - timestamp(up{job=\"istiod\"}) < 180))) < bool count((up{job=\"istiod\"} and (time() - timestamp(up{job=\"istiod\"}) < 180)))) + (sum((up{job=\"istiod\"} and (time() - timestamp(up{job=\"istiod\"}) < 180))) < bool 1), 1)) or on() vector(-1)",
+          "legendFormat": "Istiod",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "(2 * (sum((up{job=\"istio-gateways\",gateway=\"istio-external-ingressgateway\"} and (time() - timestamp(up{job=\"istio-gateways\",gateway=\"istio-external-ingressgateway\"}) < 180))) == bool 0) + (sum((up{job=\"istio-gateways\",gateway=\"istio-external-ingressgateway\"} and (time() - timestamp(up{job=\"istio-gateways\",gateway=\"istio-external-ingressgateway\"}) < 180))) > bool 0) * clamp_max((sum((up{job=\"istio-gateways\",gateway=\"istio-external-ingressgateway\"} and (time() - timestamp(up{job=\"istio-gateways\",gateway=\"istio-external-ingressgateway\"}) < 180))) < bool count((up{job=\"istio-gateways\",gateway=\"istio-external-ingressgateway\"} and (time() - timestamp(up{job=\"istio-gateways\",gateway=\"istio-external-ingressgateway\"}) < 180)))) + (sum((up{job=\"istio-gateways\",gateway=\"istio-external-ingressgateway\"} and (time() - timestamp(up{job=\"istio-gateways\",gateway=\"istio-external-ingressgateway\"}) < 180))) < bool 3), 1)) or on() vector(-1)",
+          "legendFormat": "Ext. Ingress",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "(2 * (sum((up{job=\"istio-gateways\",gateway=\"istio-internal-ingressgateway\"} and (time() - timestamp(up{job=\"istio-gateways\",gateway=\"istio-internal-ingressgateway\"}) < 180))) == bool 0) + (sum((up{job=\"istio-gateways\",gateway=\"istio-internal-ingressgateway\"} and (time() - timestamp(up{job=\"istio-gateways\",gateway=\"istio-internal-ingressgateway\"}) < 180))) > bool 0) * clamp_max((sum((up{job=\"istio-gateways\",gateway=\"istio-internal-ingressgateway\"} and (time() - timestamp(up{job=\"istio-gateways\",gateway=\"istio-internal-ingressgateway\"}) < 180))) < bool count((up{job=\"istio-gateways\",gateway=\"istio-internal-ingressgateway\"} and (time() - timestamp(up{job=\"istio-gateways\",gateway=\"istio-internal-ingressgateway\"}) < 180)))) + (sum((up{job=\"istio-gateways\",gateway=\"istio-internal-ingressgateway\"} and (time() - timestamp(up{job=\"istio-gateways\",gateway=\"istio-internal-ingressgateway\"}) < 180))) < bool 3), 1)) or on() vector(-1)",
+          "legendFormat": "Int. Ingress",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "(2 * (sum((up{job=\"istio-gateways\",gateway=\"istio-external-egressgateway\"} and (time() - timestamp(up{job=\"istio-gateways\",gateway=\"istio-external-egressgateway\"}) < 180))) == bool 0) + (sum((up{job=\"istio-gateways\",gateway=\"istio-external-egressgateway\"} and (time() - timestamp(up{job=\"istio-gateways\",gateway=\"istio-external-egressgateway\"}) < 180))) > bool 0) * clamp_max((sum((up{job=\"istio-gateways\",gateway=\"istio-external-egressgateway\"} and (time() - timestamp(up{job=\"istio-gateways\",gateway=\"istio-external-egressgateway\"}) < 180))) < bool count((up{job=\"istio-gateways\",gateway=\"istio-external-egressgateway\"} and (time() - timestamp(up{job=\"istio-gateways\",gateway=\"istio-external-egressgateway\"}) < 180)))) + (sum((up{job=\"istio-gateways\",gateway=\"istio-external-egressgateway\"} and (time() - timestamp(up{job=\"istio-gateways\",gateway=\"istio-external-egressgateway\"}) < 180))) < bool 2), 1)) or on() vector(-1)",
+          "legendFormat": "Ext. Egress",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "E",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "(2 * (sum((up{job=\"istio-gateways\",gateway=\"istio-internal-egressgateway\"} and (time() - timestamp(up{job=\"istio-gateways\",gateway=\"istio-internal-egressgateway\"}) < 180))) == bool 0) + (sum((up{job=\"istio-gateways\",gateway=\"istio-internal-egressgateway\"} and (time() - timestamp(up{job=\"istio-gateways\",gateway=\"istio-internal-egressgateway\"}) < 180))) > bool 0) * clamp_max((sum((up{job=\"istio-gateways\",gateway=\"istio-internal-egressgateway\"} and (time() - timestamp(up{job=\"istio-gateways\",gateway=\"istio-internal-egressgateway\"}) < 180))) < bool count((up{job=\"istio-gateways\",gateway=\"istio-internal-egressgateway\"} and (time() - timestamp(up{job=\"istio-gateways\",gateway=\"istio-internal-egressgateway\"}) < 180)))) + (sum((up{job=\"istio-gateways\",gateway=\"istio-internal-egressgateway\"} and (time() - timestamp(up{job=\"istio-gateways\",gateway=\"istio-internal-egressgateway\"}) < 180))) < bool 2), 1)) or on() vector(-1)",
+          "legendFormat": "Int. Egress",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "НЕТ ДАННЫХ",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "#687385"
+              },
+              {
+                "value": 0,
+                "color": "#218247"
+              },
+              {
+                "value": 1,
+                "color": "#B78112"
+              },
+              {
+                "value": 2,
+                "color": "#BB343D"
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-1": {
+                  "text": "НЕТ ДАННЫХ",
+                  "color": "#687385",
+                  "index": 0
+                },
+                "0": {
+                  "text": "OK",
+                  "color": "#218247",
+                  "index": 1
+                },
+                "1": {
+                  "text": "ВНИМАНИЕ",
+                  "color": "#B78112",
+                  "index": 2
+                },
+                "2": {
+                  "text": "КРИТИЧНО",
+                  "color": "#BB343D",
+                  "index": 3
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Sidecars · scrape",
+      "description": "Состояние обнаруженных targets; число Pod динамическое.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 12,
+        "h": 4
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "(2 * (sum((up{job=\"istio-sidecars\",namespace=\"monitoring\"} and (time() - timestamp(up{job=\"istio-sidecars\",namespace=\"monitoring\"}) < 180))) == bool 0) + (sum((up{job=\"istio-sidecars\",namespace=\"monitoring\"} and (time() - timestamp(up{job=\"istio-sidecars\",namespace=\"monitoring\"}) < 180))) > bool 0) * (sum((up{job=\"istio-sidecars\",namespace=\"monitoring\"} and (time() - timestamp(up{job=\"istio-sidecars\",namespace=\"monitoring\"}) < 180))) < bool count((up{job=\"istio-sidecars\",namespace=\"monitoring\"} and (time() - timestamp(up{job=\"istio-sidecars\",namespace=\"monitoring\"}) < 180))))) or on() vector(-1)",
+          "legendFormat": "monitoring",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "(2 * (sum((up{job=\"istio-sidecars\",namespace=\"tech-apps\"} and (time() - timestamp(up{job=\"istio-sidecars\",namespace=\"tech-apps\"}) < 180))) == bool 0) + (sum((up{job=\"istio-sidecars\",namespace=\"tech-apps\"} and (time() - timestamp(up{job=\"istio-sidecars\",namespace=\"tech-apps\"}) < 180))) > bool 0) * (sum((up{job=\"istio-sidecars\",namespace=\"tech-apps\"} and (time() - timestamp(up{job=\"istio-sidecars\",namespace=\"tech-apps\"}) < 180))) < bool count((up{job=\"istio-sidecars\",namespace=\"tech-apps\"} and (time() - timestamp(up{job=\"istio-sidecars\",namespace=\"tech-apps\"}) < 180))))) or on() vector(-1)",
+          "legendFormat": "tech-apps",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "НЕТ ДАННЫХ",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "#687385"
+              },
+              {
+                "value": 0,
+                "color": "#218247"
+              },
+              {
+                "value": 1,
+                "color": "#B78112"
+              },
+              {
+                "value": 2,
+                "color": "#BB343D"
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-1": {
+                  "text": "НЕТ ДАННЫХ",
+                  "color": "#687385",
+                  "index": 0
+                },
+                "0": {
+                  "text": "OK",
+                  "color": "#218247",
+                  "index": 1
+                },
+                "1": {
+                  "text": "ВНИМАНИЕ",
+                  "color": "#B78112",
+                  "index": 2
+                },
+                "2": {
+                  "text": "КРИТИЧНО",
+                  "color": "#BB343D",
+                  "index": 3
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Sidecars · targets UP",
+      "description": "Число актуальных up=1 по namespace. Базовая инвентаризация: 15 monitoring и 25 tech-apps до Blackbox.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 5,
+        "w": 12,
+        "h": 4
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "sum by(namespace)((up{job=\"istio-sidecars\"} and (time() - timestamp(up{job=\"istio-sidecars\"}) < 180)))",
+          "legendFormat": "{{namespace}}",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "НЕТ ДАННЫХ",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "xDS · подключённые прокси",
+      "description": "Количество подключённых прокси по pilot_xds; не равно числу monitored sidecars.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 8,
+        "h": 4
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "sum(pilot_xds{job=\"istiod\"})",
+          "legendFormat": "Connected",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "НЕТ ДАННЫХ",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 5,
+      "title": "xDS · push / sec",
+      "description": "Скорость xDS pushes.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 9,
+        "w": 8,
+        "h": 4
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "sum(rate(pilot_xds_pushes{job=\"istiod\"}[5m]))",
+          "legendFormat": "Push/s",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "noValue": "НЕТ ДАННЫХ",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 6,
+      "title": "xDS · P95 convergence",
+      "description": "P95 по histogram buckets. Если нет наблюдений — нет данных.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 9,
+        "w": 8,
+        "h": 4
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "histogram_quantile(0.95,sum by(le)(rate(pilot_proxy_convergence_time_bucket{job=\"istiod\"}[5m])))",
+          "legendFormat": "P95",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "НЕТ ДАННЫХ",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 3
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 7,
+      "title": "Gateway · HTTP RPS",
+      "description": "По gateway, как экспортируется в Istio. Не складывать с sidecar RPS.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 12,
+        "h": 8
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "sum by(gateway)(rate(istio_requests_total{job=\"istio-gateways\"}[5m]))",
+          "legendFormat": "{{gateway}}",
+          "format": "time_series",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "noValue": "НЕТ ДАННЫХ",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              }
+            ]
+          },
+          "mappings": [],
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisPlacement": "auto",
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "hideFrom": {
+              "tooltip": false,
+              "viz": false,
+              "legend": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "title": "Gateway · HTTP 4xx / 5xx",
+      "description": "Процент только при ненулевом RPS; отсутствие ошибок при наличии трафика = 0.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 13,
+        "w": 12,
+        "h": 8
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "100 * (sum by(gateway)(rate(istio_requests_total{job=\"istio-gateways\",response_code=~\"4..\"}[5m])) or on(gateway) (0 * sum by(gateway)(rate(istio_requests_total{job=\"istio-gateways\"}[5m])))) / (sum by(gateway)(rate(istio_requests_total{job=\"istio-gateways\"}[5m])) > 0)",
+          "legendFormat": "{{gateway}} · 4xx",
+          "format": "time_series",
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "100 * (sum by(gateway)(rate(istio_requests_total{job=\"istio-gateways\",response_code=~\"5..\"}[5m])) or on(gateway) (0 * sum by(gateway)(rate(istio_requests_total{job=\"istio-gateways\"}[5m])))) / (sum by(gateway)(rate(istio_requests_total{job=\"istio-gateways\"}[5m])) > 0)",
+          "legendFormat": "{{gateway}} · 5xx",
+          "format": "time_series",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "НЕТ ДАННЫХ",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              }
+            ]
+          },
+          "mappings": [],
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisPlacement": "auto",
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "hideFrom": {
+              "tooltip": false,
+              "viz": false,
+              "legend": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "title": "Gateway · P95 HTTP latency",
+      "description": "Гистограмма istio_request_duration_milliseconds_bucket, единица ms.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 21,
+        "w": 12,
+        "h": 8
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "histogram_quantile(0.95,sum by(gateway,le)(rate(istio_request_duration_milliseconds_bucket{job=\"istio-gateways\"}[5m])))",
+          "legendFormat": "{{gateway}}",
+          "format": "time_series",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "noValue": "НЕТ ДАННЫХ",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              }
+            ]
+          },
+          "mappings": [],
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisPlacement": "auto",
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "hideFrom": {
+              "tooltip": false,
+              "viz": false,
+              "legend": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "title": "Gateway · TCP traffic",
+      "description": "Отправка / приём в байтах в секунду.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 21,
+        "w": 12,
+        "h": 8
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "sum by(gateway)(rate(istio_tcp_sent_bytes_total{job=\"istio-gateways\"}[5m]))",
+          "legendFormat": "{{gateway}} · sent",
+          "format": "time_series",
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "sum by(gateway)(rate(istio_tcp_received_bytes_total{job=\"istio-gateways\"}[5m]))",
+          "legendFormat": "{{gateway}} · received",
+          "format": "time_series",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "noValue": "НЕТ ДАННЫХ",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              }
+            ]
+          },
+          "mappings": [],
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisPlacement": "auto",
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "hideFrom": {
+              "tooltip": false,
+              "viz": false,
+              "legend": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 11,
+      "title": "tech-apps · HTTP RPS",
+      "description": "По destination_workload, только destination reporter, чтобы не считать один запрос дважды.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 29,
+        "w": 12,
+        "h": 8
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "sum by(destination_workload)(rate(istio_requests_total{job=\"istio-sidecars\",reporter=\"destination\",destination_workload_namespace=\"tech-apps\",destination_workload!~\"unknown|\"}[5m]))",
+          "legendFormat": "{{destination_workload}}",
+          "format": "time_series",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "noValue": "НЕТ ДАННЫХ",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              }
+            ]
+          },
+          "mappings": [],
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisPlacement": "auto",
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "hideFrom": {
+              "tooltip": false,
+              "viz": false,
+              "legend": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 12,
+      "title": "tech-apps · HTTP 5xx",
+      "description": "Процент ошибок при положительном RPS. Включает healthcheck и другие запросы в наблюдаемом трафике.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 29,
+        "w": 12,
+        "h": 8
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "100 * (sum by(destination_workload)(rate(istio_requests_total{job=\"istio-sidecars\",reporter=\"destination\",destination_workload_namespace=\"tech-apps\",destination_workload!~\"unknown|\",response_code=~\"5..\"}[5m])) or on(destination_workload) (0 * sum by(destination_workload)(rate(istio_requests_total{job=\"istio-sidecars\",reporter=\"destination\",destination_workload_namespace=\"tech-apps\",destination_workload!~\"unknown|\"}[5m])))) / (sum by(destination_workload)(rate(istio_requests_total{job=\"istio-sidecars\",reporter=\"destination\",destination_workload_namespace=\"tech-apps\",destination_workload!~\"unknown|\"}[5m])) > 0)",
+          "legendFormat": "{{destination_workload}}",
+          "format": "time_series",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "НЕТ ДАННЫХ",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              }
+            ]
+          },
+          "mappings": [],
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisPlacement": "auto",
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "hideFrom": {
+              "tooltip": false,
+              "viz": false,
+              "legend": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 13,
+      "title": "tech-apps · P95 HTTP latency",
+      "description": "Гистограмма destination reporter; отсутствующие наблюдения не заменяются нулём.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 37,
+        "w": 12,
+        "h": 8
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "histogram_quantile(0.95,sum by(destination_workload,le)(rate(istio_request_duration_milliseconds_bucket{job=\"istio-sidecars\",reporter=\"destination\",destination_workload_namespace=\"tech-apps\",destination_workload!~\"unknown|\"}[5m])))",
+          "legendFormat": "{{destination_workload}}",
+          "format": "time_series",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "noValue": "НЕТ ДАННЫХ",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              }
+            ]
+          },
+          "mappings": [],
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisPlacement": "auto",
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "hideFrom": {
+              "tooltip": false,
+              "viz": false,
+              "legend": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 14,
+      "title": "Envoy · upstream connect errors",
+      "description": "Sidecars: connect failures и timeouts по namespace и pod; показаны 10 крупнейших текущих значений на каждом шаге.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 37,
+        "w": 12,
+        "h": 8
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "topk(10,sum by(namespace,pod)(rate(envoy_cluster_upstream_cx_connect_fail{job=\"istio-sidecars\"}[5m])))",
+          "legendFormat": "{{namespace}} / {{pod}} · fail",
+          "format": "time_series",
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "topk(10,sum by(namespace,pod)(rate(envoy_cluster_upstream_cx_connect_timeout{job=\"istio-sidecars\"}[5m])))",
+          "legendFormat": "{{namespace}} / {{pod}} · timeout",
+          "format": "time_series",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "noValue": "НЕТ ДАННЫХ",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              }
+            ]
+          },
+          "mappings": [],
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisPlacement": "auto",
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "hideFrom": {
+              "tooltip": false,
+              "viz": false,
+              "legend": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    }
+  ]
+}
