@@ -6,7 +6,7 @@
   "id": null,
   "uid": "amtech-cluster-traffic-light",
   "title": "AMTECH · Светофор кластера",
-  "version": 0,
+  "version": 1,
   "tags": [
     "AMTECH",
     "monitoring"
@@ -47,6 +47,17 @@
       "type": "link",
       "title": "Istio",
       "url": "/grafana/d/amtech-istio-overview",
+      "targetBlank": false,
+      "includeVars": false,
+      "keepTime": true,
+      "icon": "dashboard",
+      "asDropdown": false,
+      "tags": []
+    },
+    {
+      "type": "link",
+      "title": "Argo CD",
+      "url": "/grafana/d/amtech-argocd-overview",
       "targetBlank": false,
       "includeVars": false,
       "keepTime": true,
@@ -1257,6 +1268,152 @@
       },
       "options": {
         "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 9,
+      "title": "Компоненты Argo CD · scrape",
+      "description": "UP: все обнаруженные targets отвечают. DOWN: все не отвечают. Частично: часть не отвечает. Н/Д: нет свежих серий. Не проверяет бизнес-функции.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 24,
+        "h": 5
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "((min((up{job=\"argocd\",argocd_component=\"application-controller\"} and (time() - timestamp(up{job=\"argocd\",argocd_component=\"application-controller\"}) < 180))) == bool 1) + 2 * ((min((up{job=\"argocd\",argocd_component=\"application-controller\"} and (time() - timestamp(up{job=\"argocd\",argocd_component=\"application-controller\"}) < 180))) == bool 0) * (max((up{job=\"argocd\",argocd_component=\"application-controller\"} and (time() - timestamp(up{job=\"argocd\",argocd_component=\"application-controller\"}) < 180))) == bool 1))) or on() vector(-1)",
+          "legendFormat": "Application Controller",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "((min((up{job=\"argocd\",argocd_component=\"server\"} and (time() - timestamp(up{job=\"argocd\",argocd_component=\"server\"}) < 180))) == bool 1) + 2 * ((min((up{job=\"argocd\",argocd_component=\"server\"} and (time() - timestamp(up{job=\"argocd\",argocd_component=\"server\"}) < 180))) == bool 0) * (max((up{job=\"argocd\",argocd_component=\"server\"} and (time() - timestamp(up{job=\"argocd\",argocd_component=\"server\"}) < 180))) == bool 1))) or on() vector(-1)",
+          "legendFormat": "API Server",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "((min((up{job=\"argocd\",argocd_component=\"repo-server\"} and (time() - timestamp(up{job=\"argocd\",argocd_component=\"repo-server\"}) < 180))) == bool 1) + 2 * ((min((up{job=\"argocd\",argocd_component=\"repo-server\"} and (time() - timestamp(up{job=\"argocd\",argocd_component=\"repo-server\"}) < 180))) == bool 0) * (max((up{job=\"argocd\",argocd_component=\"repo-server\"} and (time() - timestamp(up{job=\"argocd\",argocd_component=\"repo-server\"}) < 180))) == bool 1))) or on() vector(-1)",
+          "legendFormat": "Repo Server",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "((min((up{job=\"argocd\",argocd_component=\"applicationset-controller\"} and (time() - timestamp(up{job=\"argocd\",argocd_component=\"applicationset-controller\"}) < 180))) == bool 1) + 2 * ((min((up{job=\"argocd\",argocd_component=\"applicationset-controller\"} and (time() - timestamp(up{job=\"argocd\",argocd_component=\"applicationset-controller\"}) < 180))) == bool 0) * (max((up{job=\"argocd\",argocd_component=\"applicationset-controller\"} and (time() - timestamp(up{job=\"argocd\",argocd_component=\"applicationset-controller\"}) < 180))) == bool 1))) or on() vector(-1)",
+          "legendFormat": "ApplicationSet",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "E",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "((min((up{job=\"argocd\",argocd_component=\"notifications-controller\"} and (time() - timestamp(up{job=\"argocd\",argocd_component=\"notifications-controller\"}) < 180))) == bool 1) + 2 * ((min((up{job=\"argocd\",argocd_component=\"notifications-controller\"} and (time() - timestamp(up{job=\"argocd\",argocd_component=\"notifications-controller\"}) < 180))) == bool 0) * (max((up{job=\"argocd\",argocd_component=\"notifications-controller\"} and (time() - timestamp(up{job=\"argocd\",argocd_component=\"notifications-controller\"}) < 180))) == bool 1))) or on() vector(-1)",
+          "legendFormat": "Notifications",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "НЕТ ДАННЫХ",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "#8e8e8e"
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-1": {
+                  "text": "Н/Д",
+                  "color": "#777777",
+                  "index": 0
+                },
+                "0": {
+                  "text": "DOWN",
+                  "color": "#BB343D",
+                  "index": 1
+                },
+                "1": {
+                  "text": "UP",
+                  "color": "#218247",
+                  "index": 2
+                },
+                "2": {
+                  "text": "ЧАСТИЧНО",
+                  "color": "#B78112",
+                  "index": 3
+                }
+              }
+            }
+          ],
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",

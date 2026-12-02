@@ -1,0 +1,1307 @@
+{
+  "schemaVersion": 39,
+  "editable": true,
+  "timezone": "browser",
+  "graphTooltip": 1,
+  "id": null,
+  "uid": "amtech-argocd-overview",
+  "title": "AMTECH · Argo CD / GitOps",
+  "version": 1,
+  "tags": [
+    "amtech",
+    "argocd",
+    "gitops"
+  ],
+  "refresh": "30s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "description": "Argo CD: 5 компонентов, Sync/Health приложений, reconciliation и Git. Источник: VMPodScrape argocd. Метрики, кроме up, требуют проверки в кластере.",
+  "annotations": {
+    "list": []
+  },
+  "links": [
+    {
+      "type": "link",
+      "title": "Светофор",
+      "url": "/grafana/d/amtech-cluster-traffic-light",
+      "targetBlank": false,
+      "includeVars": false,
+      "keepTime": true,
+      "icon": "dashboard",
+      "asDropdown": false,
+      "tags": []
+    },
+    {
+      "type": "link",
+      "title": "Kubernetes",
+      "url": "/grafana/d/amtech-cluster-overview",
+      "targetBlank": false,
+      "includeVars": false,
+      "keepTime": true,
+      "icon": "dashboard",
+      "asDropdown": false,
+      "tags": []
+    },
+    {
+      "type": "link",
+      "title": "API",
+      "url": "/grafana/d/amtech-api-overview",
+      "targetBlank": false,
+      "includeVars": false,
+      "keepTime": true,
+      "icon": "dashboard",
+      "asDropdown": false,
+      "tags": []
+    },
+    {
+      "type": "link",
+      "title": "Istio",
+      "url": "/grafana/d/amtech-istio-overview",
+      "targetBlank": false,
+      "includeVars": false,
+      "keepTime": true,
+      "icon": "dashboard",
+      "asDropdown": false,
+      "tags": []
+    }
+  ],
+  "templating": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Applications",
+      "description": "Количество приложений по актуальной argocd_app_info.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "count(max by (name,namespace,project,app_namespace,exported_namespace,sync_status,health_status) ((argocd_app_info{job=\"argocd\",argocd_component=\"application-controller\"} and (time() - timestamp(argocd_app_info{job=\"argocd\",argocd_component=\"application-controller\"}) < 180)) and on(job,instance) ((up{job=\"argocd\",argocd_component=\"application-controller\"} and (time() - timestamp(up{job=\"argocd\",argocd_component=\"application-controller\"}) < 180)) == 1)))",
+          "legendFormat": "Applications",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "НЕТ ДАННЫХ",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "#8e8e8e"
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "OutOfSync",
+      "description": "Приложения с sync_status=OutOfSync.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "count(max by (name,namespace,project,app_namespace,exported_namespace,sync_status,health_status) ((argocd_app_info{job=\"argocd\",argocd_component=\"application-controller\",sync_status=\"OutOfSync\"} and (time() - timestamp(argocd_app_info{job=\"argocd\",argocd_component=\"application-controller\",sync_status=\"OutOfSync\"}) < 180)) and on(job,instance) ((up{job=\"argocd\",argocd_component=\"application-controller\"} and (time() - timestamp(up{job=\"argocd\",argocd_component=\"application-controller\"}) < 180)) == 1))) or on() (0 * count(max by (name,namespace,project,app_namespace,exported_namespace,sync_status,health_status) ((argocd_app_info{job=\"argocd\",argocd_component=\"application-controller\"} and (time() - timestamp(argocd_app_info{job=\"argocd\",argocd_component=\"application-controller\"}) < 180)) and on(job,instance) ((up{job=\"argocd\",argocd_component=\"application-controller\"} and (time() - timestamp(up{job=\"argocd\",argocd_component=\"application-controller\"}) < 180)) == 1))))",
+          "legendFormat": "OutOfSync",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "НЕТ ДАННЫХ",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "#218247"
+              },
+              {
+                "value": 1,
+                "color": "#B78112"
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Degraded",
+      "description": "Приложения с health_status=Degraded.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "count(max by (name,namespace,project,app_namespace,exported_namespace,sync_status,health_status) ((argocd_app_info{job=\"argocd\",argocd_component=\"application-controller\",health_status=\"Degraded\"} and (time() - timestamp(argocd_app_info{job=\"argocd\",argocd_component=\"application-controller\",health_status=\"Degraded\"}) < 180)) and on(job,instance) ((up{job=\"argocd\",argocd_component=\"application-controller\"} and (time() - timestamp(up{job=\"argocd\",argocd_component=\"application-controller\"}) < 180)) == 1))) or on() (0 * count(max by (name,namespace,project,app_namespace,exported_namespace,sync_status,health_status) ((argocd_app_info{job=\"argocd\",argocd_component=\"application-controller\"} and (time() - timestamp(argocd_app_info{job=\"argocd\",argocd_component=\"application-controller\"}) < 180)) and on(job,instance) ((up{job=\"argocd\",argocd_component=\"application-controller\"} and (time() - timestamp(up{job=\"argocd\",argocd_component=\"application-controller\"}) < 180)) == 1))))",
+          "legendFormat": "Degraded",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "НЕТ ДАННЫХ",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "#218247"
+              },
+              {
+                "value": 1,
+                "color": "#BB343D"
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Не Healthy",
+      "description": "Все приложения без статуса Healthy, включая Progressing и Unknown.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "count(max by (name,namespace,project,app_namespace,exported_namespace,sync_status,health_status) ((argocd_app_info{job=\"argocd\",argocd_component=\"application-controller\",health_status!=\"Healthy\"} and (time() - timestamp(argocd_app_info{job=\"argocd\",argocd_component=\"application-controller\",health_status!=\"Healthy\"}) < 180)) and on(job,instance) ((up{job=\"argocd\",argocd_component=\"application-controller\"} and (time() - timestamp(up{job=\"argocd\",argocd_component=\"application-controller\"}) < 180)) == 1))) or on() (0 * count(max by (name,namespace,project,app_namespace,exported_namespace,sync_status,health_status) ((argocd_app_info{job=\"argocd\",argocd_component=\"application-controller\"} and (time() - timestamp(argocd_app_info{job=\"argocd\",argocd_component=\"application-controller\"}) < 180)) and on(job,instance) ((up{job=\"argocd\",argocd_component=\"application-controller\"} and (time() - timestamp(up{job=\"argocd\",argocd_component=\"application-controller\"}) < 180)) == 1))))",
+          "legendFormat": "Не Healthy",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "НЕТ ДАННЫХ",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "#218247"
+              },
+              {
+                "value": 1,
+                "color": "#B78112"
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 5,
+      "title": "Компоненты Argo CD · scrape",
+      "description": "UP: все обнаруженные targets отвечают. DOWN: все не отвечают. Частично: часть не отвечает. Н/Д: нет свежих серий. Не проверяет бизнес-функции.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 5
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "((min((up{job=\"argocd\",argocd_component=\"application-controller\"} and (time() - timestamp(up{job=\"argocd\",argocd_component=\"application-controller\"}) < 180))) == bool 1) + 2 * ((min((up{job=\"argocd\",argocd_component=\"application-controller\"} and (time() - timestamp(up{job=\"argocd\",argocd_component=\"application-controller\"}) < 180))) == bool 0) * (max((up{job=\"argocd\",argocd_component=\"application-controller\"} and (time() - timestamp(up{job=\"argocd\",argocd_component=\"application-controller\"}) < 180))) == bool 1))) or on() vector(-1)",
+          "legendFormat": "Application Controller",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "((min((up{job=\"argocd\",argocd_component=\"server\"} and (time() - timestamp(up{job=\"argocd\",argocd_component=\"server\"}) < 180))) == bool 1) + 2 * ((min((up{job=\"argocd\",argocd_component=\"server\"} and (time() - timestamp(up{job=\"argocd\",argocd_component=\"server\"}) < 180))) == bool 0) * (max((up{job=\"argocd\",argocd_component=\"server\"} and (time() - timestamp(up{job=\"argocd\",argocd_component=\"server\"}) < 180))) == bool 1))) or on() vector(-1)",
+          "legendFormat": "API Server",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "((min((up{job=\"argocd\",argocd_component=\"repo-server\"} and (time() - timestamp(up{job=\"argocd\",argocd_component=\"repo-server\"}) < 180))) == bool 1) + 2 * ((min((up{job=\"argocd\",argocd_component=\"repo-server\"} and (time() - timestamp(up{job=\"argocd\",argocd_component=\"repo-server\"}) < 180))) == bool 0) * (max((up{job=\"argocd\",argocd_component=\"repo-server\"} and (time() - timestamp(up{job=\"argocd\",argocd_component=\"repo-server\"}) < 180))) == bool 1))) or on() vector(-1)",
+          "legendFormat": "Repo Server",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "((min((up{job=\"argocd\",argocd_component=\"applicationset-controller\"} and (time() - timestamp(up{job=\"argocd\",argocd_component=\"applicationset-controller\"}) < 180))) == bool 1) + 2 * ((min((up{job=\"argocd\",argocd_component=\"applicationset-controller\"} and (time() - timestamp(up{job=\"argocd\",argocd_component=\"applicationset-controller\"}) < 180))) == bool 0) * (max((up{job=\"argocd\",argocd_component=\"applicationset-controller\"} and (time() - timestamp(up{job=\"argocd\",argocd_component=\"applicationset-controller\"}) < 180))) == bool 1))) or on() vector(-1)",
+          "legendFormat": "ApplicationSet",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "E",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "((min((up{job=\"argocd\",argocd_component=\"notifications-controller\"} and (time() - timestamp(up{job=\"argocd\",argocd_component=\"notifications-controller\"}) < 180))) == bool 1) + 2 * ((min((up{job=\"argocd\",argocd_component=\"notifications-controller\"} and (time() - timestamp(up{job=\"argocd\",argocd_component=\"notifications-controller\"}) < 180))) == bool 0) * (max((up{job=\"argocd\",argocd_component=\"notifications-controller\"} and (time() - timestamp(up{job=\"argocd\",argocd_component=\"notifications-controller\"}) < 180))) == bool 1))) or on() vector(-1)",
+          "legendFormat": "Notifications",
+          "format": "time_series",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "НЕТ ДАННЫХ",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "#8e8e8e"
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-1": {
+                  "text": "Н/Д",
+                  "color": "#777777",
+                  "index": 0
+                },
+                "0": {
+                  "text": "DOWN",
+                  "color": "#BB343D",
+                  "index": 1
+                },
+                "1": {
+                  "text": "UP",
+                  "color": "#218247",
+                  "index": 2
+                },
+                "2": {
+                  "text": "ЧАСТИЧНО",
+                  "color": "#B78112",
+                  "index": 3
+                }
+              }
+            }
+          ],
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "wideLayout": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 6,
+      "title": "Приложения, требующие внимания",
+      "description": "Пустая таблица может означать как отсутствие проблем, так и отсутствие метрик. Сверяйся с Applications и scrape.",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 24,
+        "h": 8
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "max by (name,namespace,project,app_namespace,exported_namespace,sync_status,health_status) ((argocd_app_info{job=\"argocd\",argocd_component=\"application-controller\",sync_status!=\"Synced\"} and (time() - timestamp(argocd_app_info{job=\"argocd\",argocd_component=\"application-controller\",sync_status!=\"Synced\"}) < 180)) and on(job,instance) ((up{job=\"argocd\",argocd_component=\"application-controller\"} and (time() - timestamp(up{job=\"argocd\",argocd_component=\"application-controller\"}) < 180)) == 1)) or max by (name,namespace,project,app_namespace,exported_namespace,sync_status,health_status) ((argocd_app_info{job=\"argocd\",argocd_component=\"application-controller\",health_status!=\"Healthy\"} and (time() - timestamp(argocd_app_info{job=\"argocd\",argocd_component=\"application-controller\",health_status!=\"Healthy\"}) < 180)) and on(job,instance) ((up{job=\"argocd\",argocd_component=\"application-controller\"} and (time() - timestamp(up{job=\"argocd\",argocd_component=\"application-controller\"}) < 180)) == 1))",
+          "legendFormat": "",
+          "format": "table",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Value": true,
+              "Value #A": true
+            },
+            "indexByName": {
+              "name": 0,
+              "project": 1,
+              "sync_status": 2,
+              "health_status": 3,
+              "app_namespace": 4,
+              "exported_namespace": 5,
+              "namespace": 6
+            },
+            "renameByName": {
+              "name": "Application",
+              "project": "Project",
+              "sync_status": "Sync",
+              "health_status": "Health"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          },
+          "mappings": [],
+          "noValue": "—"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Sync"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Synced": {
+                        "text": "Synced",
+                        "color": "green",
+                        "index": 0
+                      },
+                      "OutOfSync": {
+                        "text": "OutOfSync",
+                        "color": "orange",
+                        "index": 1
+                      },
+                      "Unknown": {
+                        "text": "Unknown",
+                        "color": "gray",
+                        "index": 2
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Health"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Healthy": {
+                        "text": "Healthy",
+                        "color": "green",
+                        "index": 0
+                      },
+                      "Degraded": {
+                        "text": "Degraded",
+                        "color": "red",
+                        "index": 1
+                      },
+                      "Progressing": {
+                        "text": "Progressing",
+                        "color": "orange",
+                        "index": 2
+                      },
+                      "Missing": {
+                        "text": "Missing",
+                        "color": "red",
+                        "index": 3
+                      },
+                      "Unknown": {
+                        "text": "Unknown",
+                        "color": "gray",
+                        "index": 4
+                      },
+                      "Suspended": {
+                        "text": "Suspended",
+                        "color": "gray",
+                        "index": 5
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      }
+    },
+    {
+      "id": 7,
+      "title": "Все Applications",
+      "description": "Текущие состояния Sync и Health; project и namespace при наличии в метрике.",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 17,
+        "w": 24,
+        "h": 10
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "max by (name,namespace,project,app_namespace,exported_namespace,sync_status,health_status) ((argocd_app_info{job=\"argocd\",argocd_component=\"application-controller\"} and (time() - timestamp(argocd_app_info{job=\"argocd\",argocd_component=\"application-controller\"}) < 180)) and on(job,instance) ((up{job=\"argocd\",argocd_component=\"application-controller\"} and (time() - timestamp(up{job=\"argocd\",argocd_component=\"application-controller\"}) < 180)) == 1))",
+          "legendFormat": "",
+          "format": "table",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Value": true,
+              "Value #A": true
+            },
+            "indexByName": {
+              "name": 0,
+              "project": 1,
+              "sync_status": 2,
+              "health_status": 3,
+              "app_namespace": 4,
+              "exported_namespace": 5,
+              "namespace": 6
+            },
+            "renameByName": {
+              "name": "Application",
+              "project": "Project",
+              "sync_status": "Sync",
+              "health_status": "Health"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          },
+          "mappings": [],
+          "noValue": "—"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Sync"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Synced": {
+                        "text": "Synced",
+                        "color": "green",
+                        "index": 0
+                      },
+                      "OutOfSync": {
+                        "text": "OutOfSync",
+                        "color": "orange",
+                        "index": 1
+                      },
+                      "Unknown": {
+                        "text": "Unknown",
+                        "color": "gray",
+                        "index": 2
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Health"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Healthy": {
+                        "text": "Healthy",
+                        "color": "green",
+                        "index": 0
+                      },
+                      "Degraded": {
+                        "text": "Degraded",
+                        "color": "red",
+                        "index": 1
+                      },
+                      "Progressing": {
+                        "text": "Progressing",
+                        "color": "orange",
+                        "index": 2
+                      },
+                      "Missing": {
+                        "text": "Missing",
+                        "color": "red",
+                        "index": 3
+                      },
+                      "Unknown": {
+                        "text": "Unknown",
+                        "color": "gray",
+                        "index": 4
+                      },
+                      "Suspended": {
+                        "text": "Suspended",
+                        "color": "gray",
+                        "index": 5
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      }
+    },
+    {
+      "id": 8,
+      "title": "Sync · операции за 15 мин",
+      "description": "По phase, если метрика экспортируется.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 27,
+        "w": 12,
+        "h": 8
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "sum by (phase) (increase(argocd_app_sync_total{job=\"argocd\"}[15m]))",
+          "legendFormat": "{{phase}}",
+          "format": "time_series",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "НЕТ ДАННЫХ",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              }
+            ]
+          },
+          "mappings": [],
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisPlacement": "auto",
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "hideFrom": {
+              "tooltip": false,
+              "viz": false,
+              "legend": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "title": "Reconciliation · P95",
+      "description": "P95 длительности reconciliation. Нет данных при отсутствии гистограммы или наблюдений.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 27,
+        "w": 12,
+        "h": 8
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(argocd_app_reconcile_bucket{job=\"argocd\"}[5m])))",
+          "legendFormat": "P95",
+          "format": "time_series",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "НЕТ ДАННЫХ",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              }
+            ]
+          },
+          "mappings": [],
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisPlacement": "auto",
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "hideFrom": {
+              "tooltip": false,
+              "viz": false,
+              "legend": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "title": "Git · запросы/с",
+      "description": "По request_type, если экспортируется repo-server.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 35,
+        "w": 12,
+        "h": 8
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "sum by (request_type) (rate(argocd_git_request_total{job=\"argocd\"}[5m]))",
+          "legendFormat": "{{request_type}}",
+          "format": "time_series",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "noValue": "НЕТ ДАННЫХ",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              }
+            ]
+          },
+          "mappings": [],
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisPlacement": "auto",
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "hideFrom": {
+              "tooltip": false,
+              "viz": false,
+              "legend": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 11,
+      "title": "Scrape · количество samples",
+      "description": "Объём метрик по компонентам.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 35,
+        "w": 12,
+        "h": 8
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "sum by (argocd_component) (scrape_samples_post_metric_relabeling{job=\"argocd\"})",
+          "legendFormat": "{{argocd_component}}",
+          "format": "time_series",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "НЕТ ДАННЫХ",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              }
+            ]
+          },
+          "mappings": [],
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisPlacement": "auto",
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "hideFrom": {
+              "tooltip": false,
+              "viz": false,
+              "legend": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 12,
+      "title": "Scrape · история доступности",
+      "description": "1 — метрики собраны; 0 — scrape неуспешен; разрыв — нет данных.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 43,
+        "w": 24,
+        "h": 7
+      },
+      "pluginVersion": "10.4.0",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "editorMode": "code",
+          "expr": "min by (argocd_component) (up{job=\"argocd\"})",
+          "legendFormat": "{{argocd_component}}",
+          "format": "time_series",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "НЕТ ДАННЫХ",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              }
+            ]
+          },
+          "mappings": [],
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisPlacement": "auto",
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "hideFrom": {
+              "tooltip": false,
+              "viz": false,
+              "legend": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    }
+  ]
+}
