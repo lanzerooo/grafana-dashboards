@@ -1,0 +1,470 @@
+{
+  "id": null,
+  "uid": "gitops-k8s-coredns",
+  "title": "Kubernetes / CoreDNS",
+  "description": "Диагностика компонента. Укажите метку job из VictoriaMetrics. Отсутствие ряда отображается как No data.",
+  "tags": [
+    "kubernetes",
+    "k8s-component-diagnostics"
+  ],
+  "editable": true,
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "1m",
+  "time": {
+    "from": "now-3h",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "type": "textbox",
+        "name": "cluster",
+        "label": "Кластер (regex)",
+        "query": ".*",
+        "current": {
+          "text": ".*",
+          "value": ".*",
+          "selected": false
+        },
+        "hide": 0,
+        "skipUrlSync": false
+      },
+      {
+        "type": "textbox",
+        "name": "job",
+        "label": "Scrape job (regex)",
+        "query": "coredns|kube-dns",
+        "current": {
+          "text": "coredns|kube-dns",
+          "value": "coredns|kube-dns",
+          "selected": false
+        },
+        "hide": 0,
+        "skipUrlSync": true
+      },
+      {
+        "type": "textbox",
+        "name": "instance",
+        "label": "Instance (regex)",
+        "query": ".*",
+        "current": {
+          "text": ".*",
+          "value": ".*",
+          "selected": false
+        },
+        "hide": 0,
+        "skipUrlSync": false
+      }
+    ]
+  },
+  "links": [
+    {
+      "type": "dashboards",
+      "title": "Компоненты Kubernetes",
+      "tags": [
+        "k8s-component-diagnostics"
+      ],
+      "asDropdown": true,
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false,
+      "icon": "external link"
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "title": "Доступность scrape targets",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "description": "1 — последнее наблюдение успешно, 0 — ошибка scrape. Пустая панель — проверьте наличие target и фильтры.",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "refId": "A",
+          "expr": "up{cluster=~\"${cluster:raw}\",job=~\"${job:raw}\",instance=~\"${instance:raw}\"}",
+          "legendFormat": "{{job}} · {{instance}}",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Запросы по DNS-типу",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "description": "Данные зависят от экспортера, его версии и параметров сбора. Имена рядов доступны в запросе панели.",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "refId": "A",
+          "expr": "sum by (type) (rate(coredns_dns_requests_total{cluster=~\"${cluster:raw}\",job=~\"${job:raw}\",instance=~\"${instance:raw}\"}[$__rate_interval]))",
+          "legendFormat": "{{type}}",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Ответы по RCODE",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "description": "Данные зависят от экспортера, его версии и параметров сбора. Имена рядов доступны в запросе панели.",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "refId": "A",
+          "expr": "sum by (rcode) (rate(coredns_dns_responses_total{cluster=~\"${cluster:raw}\",job=~\"${job:raw}\",instance=~\"${instance:raw}\"}[$__rate_interval]))",
+          "legendFormat": "{{rcode}}",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Доля SERVFAIL",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "description": "Данные зависят от экспортера, его версии и параметров сбора. Имена рядов доступны в запросе панели.",
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "refId": "A",
+          "expr": "100 * (sum(rate(coredns_dns_responses_total{cluster=~\"${cluster:raw}\",job=~\"${job:raw}\",instance=~\"${instance:raw}\",rcode=\"SERVFAIL\"}[$__rate_interval])) or 0 * sum(rate(coredns_dns_responses_total{cluster=~\"${cluster:raw}\",job=~\"${job:raw}\",instance=~\"${instance:raw}\"}[$__rate_interval]))) / (sum(rate(coredns_dns_responses_total{cluster=~\"${cluster:raw}\",job=~\"${job:raw}\",instance=~\"${instance:raw}\"}[$__rate_interval])) > 0)",
+          "legendFormat": "SERVFAIL",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "title": "P99 ответа DNS",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "description": "Данные зависят от экспортера, его версии и параметров сбора. Имена рядов доступны в запросе панели.",
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "refId": "A",
+          "expr": "topk(15, 100 * (1 - node_filesystem_avail_bytes{cluster=~\"${cluster:raw}\",job=~\"${job:raw}\",instance=~\"${instance:raw}\",fstype!~\"tmpfs|devtmpfs|overlay|squashfs\"} / (node_filesystem_size_bytes{cluster=~\"${cluster:raw}\",job=~\"${job:raw}\",instance=~\"${instance:raw}\",fstype!~\"tmpfs|devtmpfs|overlay|squashfs\"} > 0)))",
+          "legendFormat": "P99",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "title": "Доля попаданий в кэш",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "description": "Данные зависят от экспортера, его версии и параметров сбора. Имена рядов доступны в запросе панели.",
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "refId": "A",
+          "expr": "100 * sum by (instance) (rate(coredns_cache_hits_total{cluster=~\"${cluster:raw}\",job=~\"${job:raw}\",instance=~\"${instance:raw}\"}[$__rate_interval])) / sum by (instance) (rate(coredns_cache_requests_total{cluster=~\"${cluster:raw}\",job=~\"${job:raw}\",instance=~\"${instance:raw}\"}[$__rate_interval]))",
+          "legendFormat": "{{instance}}",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "title": "Записи в кэше",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "description": "Данные зависят от экспортера, его версии и параметров сбора. Имена рядов доступны в запросе панели.",
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "refId": "A",
+          "expr": "sum by (instance,type) (coredns_cache_entries{cluster=~\"${cluster:raw}\",job=~\"${job:raw}\",instance=~\"${instance:raw}\"})",
+          "legendFormat": "{{instance}} {{type}}",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "title": "P99 запросов к upstream (forward)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "description": "Данные зависят от экспортера, его версии и параметров сбора. Имена рядов доступны в запросе панели.",
+      "gridPos": {
+        "x": 12,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "refId": "A",
+          "expr": "histogram_quantile(0.99, sum by (le, to) (rate(coredns_proxy_request_duration_seconds_bucket{cluster=~\"${cluster:raw}\",job=~\"${job:raw}\",instance=~\"${instance:raw}\",proxy_name=\"forward\"}[$__rate_interval])))",
+          "legendFormat": "{{to}}",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    }
+  ]
+}

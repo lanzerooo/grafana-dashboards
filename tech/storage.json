@@ -1,0 +1,483 @@
+{
+  "id": null,
+  "uid": "gitops-k8s-storage",
+  "title": "Kubernetes / Storage",
+  "description": "Диагностика компонента. Укажите метку job из VictoriaMetrics. Отсутствие ряда отображается как No data.",
+  "tags": [
+    "kubernetes",
+    "k8s-component-diagnostics"
+  ],
+  "editable": true,
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "1m",
+  "time": {
+    "from": "now-3h",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "type": "textbox",
+        "name": "cluster",
+        "label": "Кластер (regex)",
+        "query": ".*",
+        "current": {
+          "text": ".*",
+          "value": ".*",
+          "selected": false
+        },
+        "hide": 0,
+        "skipUrlSync": false
+      },
+      {
+        "type": "textbox",
+        "name": "job",
+        "label": "Scrape job (regex)",
+        "query": "kube-state-metrics|kube-state-metrics-exporter|kubelet",
+        "current": {
+          "text": "kube-state-metrics|kube-state-metrics-exporter|kubelet",
+          "value": "kube-state-metrics|kube-state-metrics-exporter|kubelet",
+          "selected": false
+        },
+        "hide": 0,
+        "skipUrlSync": true
+      },
+      {
+        "type": "textbox",
+        "name": "instance",
+        "label": "Instance (regex)",
+        "query": ".*",
+        "current": {
+          "text": ".*",
+          "value": ".*",
+          "selected": false
+        },
+        "hide": 0,
+        "skipUrlSync": false
+      },
+      {
+        "type": "textbox",
+        "name": "namespace",
+        "label": "Namespace (regex)",
+        "query": ".*",
+        "current": {
+          "text": ".*",
+          "value": ".*",
+          "selected": false
+        },
+        "hide": 0,
+        "skipUrlSync": false
+      }
+    ]
+  },
+  "links": [
+    {
+      "type": "dashboards",
+      "title": "Компоненты Kubernetes",
+      "tags": [
+        "k8s-component-diagnostics"
+      ],
+      "asDropdown": true,
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false,
+      "icon": "external link"
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "title": "Доступность scrape targets",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "description": "1 — последнее наблюдение успешно, 0 — ошибка scrape. Пустая панель — проверьте наличие target и фильтры.",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "refId": "A",
+          "expr": "up{cluster=~\"${cluster:raw}\",job=~\"${job:raw}\",instance=~\"${instance:raw}\"}",
+          "legendFormat": "{{job}} · {{instance}}",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "PV по фазам",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "description": "Данные зависят от экспортера, его версии и параметров сбора. Имена рядов доступны в запросе панели.",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "refId": "A",
+          "expr": "sum by (phase) (max by (persistentvolume,phase) (kube_persistentvolume_status_phase{cluster=~\"${cluster:raw}\",job=~\"${job:raw}\",instance=~\"${instance:raw}\"}) == 1)",
+          "legendFormat": "{{phase}}",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "PVC по фазам и namespace",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "description": "Данные зависят от экспортера, его версии и параметров сбора. Имена рядов доступны в запросе панели.",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "refId": "A",
+          "expr": "sum by (namespace,phase) (max by (namespace,persistentvolumeclaim,phase) (kube_persistentvolumeclaim_status_phase{namespace=~\"${namespace:raw}\",cluster=~\"${cluster:raw}\",job=~\"${job:raw}\",instance=~\"${instance:raw}\"}) == 1)",
+          "legendFormat": "{{namespace}} {{phase}}",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "PVC в Pending",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "description": "Показаны только проблемные объекты. При пустой панели проверьте доступность target и исходную метрику в Explore.",
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "refId": "A",
+          "expr": "max by (namespace,persistentvolumeclaim) (kube_persistentvolumeclaim_status_phase{namespace=~\"${namespace:raw}\",cluster=~\"${cluster:raw}\",job=~\"${job:raw}\",instance=~\"${instance:raw}\",phase=\"Pending\"}) == 1",
+          "legendFormat": "{{namespace}}/{{persistentvolumeclaim}}",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "title": "Запрошенный объём PVC · топ 15",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "description": "Данные зависят от экспортера, его версии и параметров сбора. Имена рядов доступны в запросе панели.",
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "refId": "A",
+          "expr": "topk(15, max by (namespace,persistentvolumeclaim) (kube_persistentvolumeclaim_resource_requests_storage_bytes{namespace=~\"${namespace:raw}\",cluster=~\"${cluster:raw}\",job=~\"${job:raw}\",instance=~\"${instance:raw}\"}))",
+          "legendFormat": "{{namespace}}/{{persistentvolumeclaim}}",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "title": "Заполненность PVC · топ 15",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "description": "Данные зависят от экспортера, его версии и параметров сбора. Имена рядов доступны в запросе панели.",
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "refId": "A",
+          "expr": "topk(15, max by (namespace,persistentvolumeclaim) (100 * kubelet_volume_stats_used_bytes{namespace=~\"${namespace:raw}\",cluster=~\"${cluster:raw}\",job=~\"${job:raw}\",instance=~\"${instance:raw}\"} / (kubelet_volume_stats_capacity_bytes{namespace=~\"${namespace:raw}\",cluster=~\"${cluster:raw}\",job=~\"${job:raw}\",instance=~\"${instance:raw}\"} > 0)))",
+          "legendFormat": "{{namespace}}/{{persistentvolumeclaim}}",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "title": "Доступные байты PVC",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "description": "Данные зависят от экспортера, его версии и параметров сбора. Имена рядов доступны в запросе панели.",
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "refId": "A",
+          "expr": "min by (namespace,persistentvolumeclaim) (kubelet_volume_stats_available_bytes{namespace=~\"${namespace:raw}\",cluster=~\"${cluster:raw}\",job=~\"${job:raw}\",instance=~\"${instance:raw}\"})",
+          "legendFormat": "{{namespace}}/{{persistentvolumeclaim}}",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "title": "Заполненность inode · топ 15",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "description": "Данные зависят от экспортера, его версии и параметров сбора. Имена рядов доступны в запросе панели.",
+      "gridPos": {
+        "x": 12,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "refId": "A",
+          "expr": "topk(15, max by (namespace,persistentvolumeclaim) (100 * kubelet_volume_stats_inodes_used{namespace=~\"${namespace:raw}\",cluster=~\"${cluster:raw}\",job=~\"${job:raw}\",instance=~\"${instance:raw}\"} / (kubelet_volume_stats_inodes{namespace=~\"${namespace:raw}\",cluster=~\"${cluster:raw}\",job=~\"${job:raw}\",instance=~\"${instance:raw}\"} > 0)))",
+          "legendFormat": "{{namespace}}/{{persistentvolumeclaim}}",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    }
+  ]
+}

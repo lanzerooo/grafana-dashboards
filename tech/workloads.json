@@ -1,0 +1,543 @@
+{
+  "id": null,
+  "uid": "gitops-k8s-workloads",
+  "title": "Kubernetes / kube-state-metrics и workloads",
+  "description": "Диагностика компонента. Укажите метку job из VictoriaMetrics. Отсутствие ряда отображается как No data.",
+  "tags": [
+    "kubernetes",
+    "k8s-component-diagnostics"
+  ],
+  "editable": true,
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "1m",
+  "time": {
+    "from": "now-3h",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "type": "textbox",
+        "name": "cluster",
+        "label": "Кластер (regex)",
+        "query": ".*",
+        "current": {
+          "text": ".*",
+          "value": ".*",
+          "selected": false
+        },
+        "hide": 0,
+        "skipUrlSync": false
+      },
+      {
+        "type": "textbox",
+        "name": "job",
+        "label": "Scrape job (regex)",
+        "query": "kube-state-metrics|kube-state-metrics-exporter",
+        "current": {
+          "text": "kube-state-metrics|kube-state-metrics-exporter",
+          "value": "kube-state-metrics|kube-state-metrics-exporter",
+          "selected": false
+        },
+        "hide": 0,
+        "skipUrlSync": true
+      },
+      {
+        "type": "textbox",
+        "name": "instance",
+        "label": "Instance (regex)",
+        "query": ".*",
+        "current": {
+          "text": ".*",
+          "value": ".*",
+          "selected": false
+        },
+        "hide": 0,
+        "skipUrlSync": false
+      },
+      {
+        "type": "textbox",
+        "name": "namespace",
+        "label": "Namespace (regex)",
+        "query": ".*",
+        "current": {
+          "text": ".*",
+          "value": ".*",
+          "selected": false
+        },
+        "hide": 0,
+        "skipUrlSync": false
+      }
+    ]
+  },
+  "links": [
+    {
+      "type": "dashboards",
+      "title": "Компоненты Kubernetes",
+      "tags": [
+        "k8s-component-diagnostics"
+      ],
+      "asDropdown": true,
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false,
+      "icon": "external link"
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "title": "Доступность scrape targets",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "description": "1 — последнее наблюдение успешно, 0 — ошибка scrape. Пустая панель — проверьте наличие target и фильтры.",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "refId": "A",
+          "expr": "up{cluster=~\"${cluster:raw}\",job=~\"${job:raw}\",instance=~\"${instance:raw}\"}",
+          "legendFormat": "{{job}} · {{instance}}",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Недоступные реплики Deployment",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "description": "Показаны только проблемные объекты. При пустой панели проверьте доступность target и исходную метрику в Explore.",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "refId": "A",
+          "expr": "topk(20, max by (namespace,deployment) (kube_deployment_status_replicas_unavailable{namespace=~\"${namespace:raw}\",cluster=~\"${cluster:raw}\",job=~\"${job:raw}\",instance=~\"${instance:raw}\"}) > 0)",
+          "legendFormat": "{{namespace}}/{{deployment}}",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "StatefulSet · разница между desired и ready",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "description": "Показаны только проблемные объекты. При пустой панели проверьте доступность target и исходную метрику в Explore.",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "refId": "A",
+          "expr": "topk(20, (max by (namespace,statefulset) (kube_statefulset_replicas{namespace=~\"${namespace:raw}\",cluster=~\"${cluster:raw}\",job=~\"${job:raw}\",instance=~\"${instance:raw}\"}) - max by (namespace,statefulset) (kube_statefulset_status_replicas_ready{namespace=~\"${namespace:raw}\",cluster=~\"${cluster:raw}\",job=~\"${job:raw}\",instance=~\"${instance:raw}\"})) > 0)",
+          "legendFormat": "{{namespace}}/{{statefulset}}",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Недоступные Pods DaemonSet",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "description": "Показаны только проблемные объекты. При пустой панели проверьте доступность target и исходную метрику в Explore.",
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "refId": "A",
+          "expr": "topk(20, max by (namespace,daemonset) (kube_daemonset_status_number_unavailable{namespace=~\"${namespace:raw}\",cluster=~\"${cluster:raw}\",job=~\"${job:raw}\",instance=~\"${instance:raw}\"}) > 0)",
+          "legendFormat": "{{namespace}}/{{daemonset}}",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "title": "Pods по фазе и namespace",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "description": "Данные зависят от экспортера, его версии и параметров сбора. Имена рядов доступны в запросе панели.",
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "refId": "A",
+          "expr": "sum by (namespace,phase) (max by (namespace,pod,uid,phase) (kube_pod_status_phase{namespace=~\"${namespace:raw}\",cluster=~\"${cluster:raw}\",job=~\"${job:raw}\",instance=~\"${instance:raw}\"}) == 1)",
+          "legendFormat": "{{namespace}} {{phase}}",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "title": "Рестарты контейнеров за 1 ч · топ 20",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "description": "Показаны только проблемные объекты. При пустой панели проверьте доступность target и исходную метрику в Explore.",
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "refId": "A",
+          "expr": "topk(20, sum by (namespace,pod) (max by (namespace,pod,uid,container) (increase(kube_pod_container_status_restarts_total{namespace=~\"${namespace:raw}\",cluster=~\"${cluster:raw}\",job=~\"${job:raw}\",instance=~\"${instance:raw}\"}[1h]))) > 0)",
+          "legendFormat": "{{namespace}}/{{pod}}",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "title": "Контейнеры в CrashLoopBackOff",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "description": "Показаны только проблемные объекты. При пустой панели проверьте доступность target и исходную метрику в Explore.",
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "refId": "A",
+          "expr": "max by (namespace,pod,container) (kube_pod_container_status_waiting_reason{namespace=~\"${namespace:raw}\",cluster=~\"${cluster:raw}\",job=~\"${job:raw}\",instance=~\"${instance:raw}\",reason=\"CrashLoopBackOff\"}) == 1",
+          "legendFormat": "{{namespace}}/{{pod}}/{{container}}",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "title": "HPA · текущие и желаемые реплики",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "description": "Данные зависят от экспортера, его версии и параметров сбора. Имена рядов доступны в запросе панели.",
+      "gridPos": {
+        "x": 12,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "refId": "A",
+          "expr": "max by (namespace,horizontalpodautoscaler) (kube_horizontalpodautoscaler_status_current_replicas{namespace=~\"${namespace:raw}\",cluster=~\"${cluster:raw}\",job=~\"${job:raw}\",instance=~\"${instance:raw}\"})",
+          "legendFormat": "{{namespace}}/{{horizontalpodautoscaler}} текущие",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "refId": "B",
+          "expr": "max by (namespace,horizontalpodautoscaler) (kube_horizontalpodautoscaler_status_desired_replicas{namespace=~\"${namespace:raw}\",cluster=~\"${cluster:raw}\",job=~\"${job:raw}\",instance=~\"${instance:raw}\"})",
+          "legendFormat": "{{namespace}}/{{horizontalpodautoscaler}} желаемые",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "title": "HPA · максимум",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "description": "Данные зависят от экспортера, его версии и параметров сбора. Имена рядов доступны в запросе панели.",
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "refId": "A",
+          "expr": "max by (namespace,horizontalpodautoscaler) (kube_horizontalpodautoscaler_spec_max_replicas{namespace=~\"${namespace:raw}\",cluster=~\"${cluster:raw}\",job=~\"${job:raw}\",instance=~\"${instance:raw}\"})",
+          "legendFormat": "{{namespace}}/{{horizontalpodautoscaler}}",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    }
+  ]
+}
